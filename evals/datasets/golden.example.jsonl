@@ -1,0 +1,2 @@
+{"question": "Quel est le délai de résiliation du contrat ?", "reference_answer": "Le contrat peut être résilié avec un préavis de deux mois.", "source": "contrat_exemple.pdf", "pages": [4]}
+{"question": "Quelles garanties couvrent l'invalidité ?", "reference_answer": "Les garanties IPT et IPP couvrent l'invalidité.", "source": "contrat_exemple.pdf", "pages": [7, 8]}

@@ -1,0 +1,24 @@
+[project]
+name = "rag-chain"
+version = "0.1.0"
+description = "Chain RAG avec LangChain et l'API OpenAI"
+requires-python = ">=3.11"
+dependencies = [
+    "langchain",
+    "langchain-openai",
+    "langchain-text-splitters",
+    "langchain-community",
+    "pypdf",
+    "python-dotenv",
+]
+
+[project.optional-dependencies]
+dev = ["jupyter", "pytest", "pymupdf", "pandas", "langchain-experimental"]
+eval = ["ragas", "langsmith"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

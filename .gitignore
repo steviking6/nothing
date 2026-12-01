@@ -1,0 +1,19 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Données générées (index vectoriel reconstruit à partir de data/raw)
+data/vectorstore/
+
+# Résultats d'évaluation (régénérables)
+evals/results/*
+!evals/results/.gitkeep
