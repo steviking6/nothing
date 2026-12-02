@@ -10,6 +10,7 @@ dependencies = [
     "langchain-community",
     "pypdf",
     "python-dotenv",
+    "langchain-experimental>=0.4.2",
 ]
 
 [project.optional-dependencies]
