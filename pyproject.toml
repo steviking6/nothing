@@ -1,16 +1,18 @@
 [project]
 name = "rag-chain"
 version = "0.1.0"
-description = "Chain RAG avec LangChain et l'API OpenAI"
+description = "Chain RAG avec LangChain et l'API Gemini"
 requires-python = ">=3.11"
 dependencies = [
     "langchain",
-    "langchain-openai",
     "langchain-text-splitters",
     "langchain-community",
     "pypdf",
     "python-dotenv",
     "langchain-experimental>=0.4.2",
+    "langchain-google-genai>=4.5.4",
+    "tiktoken>=0.14.0",
+    "httpx>=0.28",
 ]
 
 [project.optional-dependencies]
