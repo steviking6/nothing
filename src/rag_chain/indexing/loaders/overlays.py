@@ -17,9 +17,10 @@ from pathlib import PurePosixPath
 
 from langchain_core.documents import Document
 
-# Mesuré sur les cours du projet : les couvertures entre pages consécutives sont soit
-# < 0.92 (diapos différentes), soit >= 0.95 (étapes d'une même animation).
-OVERLAY_COVERAGE = 0.95
+from rag_chain.config import DEFAULT_INDEXING_SETTINGS
+
+# Seuil mesuré sur les cours du projet : voir IndexingSettings.overlay_coverage.
+OVERLAY_COVERAGE = DEFAULT_INDEXING_SETTINGS.overlay_coverage
 
 _WORD = re.compile(r"\w+")
 
