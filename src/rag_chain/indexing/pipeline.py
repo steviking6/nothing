@@ -25,8 +25,8 @@ def build_index(
 
     Args:
         pdf_dir: dossier des PDF (sous-dossiers compris).
-        embeddings: modèle d'embeddings ; par défaut Gemini (`settings.embedding_model`),
-            protégé contre le quota. Les tests passent un modèle factice.
+        embeddings: modèle d'embeddings ; par défaut Gemini (`settings.embedding_model`).
+            Les tests passent un modèle factice.
         settings: réglages de chargement, de découpage et d'embeddings.
     """
     pages = load_pdfs(

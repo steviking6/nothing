@@ -17,7 +17,6 @@ class IndexingSettings:
 
     # Embeddings (notebook 03).
     embedding_model: str = "gemini-embedding-001"
-    embedding_batch_size: int = 100  # maximum accepté par l'API Gemini par requête
 
     def __post_init__(self) -> None:
         if self.chunk_size <= 0:
@@ -26,8 +25,6 @@ class IndexingSettings:
             raise ValueError("chunk_overlap doit être compris entre 0 et chunk_size (exclu)")
         if not 0 < self.overlay_coverage <= 1:
             raise ValueError("overlay_coverage doit être dans ]0, 1]")
-        if self.embedding_batch_size <= 0:
-            raise ValueError("embedding_batch_size doit être strictement positif")
 
 
 DEFAULT_INDEXING_SETTINGS = IndexingSettings()
