@@ -41,3 +41,13 @@ def test_les_reglages_sont_pris_en_compte(tmp_path, make_pdf, fake_embeddings):
 def test_dossier_sans_pdf_leve_une_erreur_explicite(tmp_path, fake_embeddings):
     with pytest.raises(ValueError):
         build_index(tmp_path, embeddings=fake_embeddings)
+
+
+def test_build_chunks_sans_embeddings(tmp_path, make_pdf):
+    # Ajouté avec le retrieval : BM25 a besoin des chunks, sans passer par l'index dense.
+    from rag_chain.indexing import build_chunks
+
+    make_pdf(tmp_path / "cours.pdf", DECK)
+    chunks = build_chunks(tmp_path)
+    assert sorted(c.metadata["page"] for c in chunks) == [1, 2, 3]
+    assert all(Path(c.metadata["source"]).name == "cours.pdf" for c in chunks)

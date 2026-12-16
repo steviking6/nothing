@@ -53,3 +53,26 @@ class BagOfWordsEmbeddings(Embeddings):
 @pytest.fixture
 def fake_embeddings():
     return BagOfWordsEmbeddings()
+
+
+class ScriptedLLM:
+    """Faux modèle de chat : répond avec `respond(prompt)` et garde les prompts reçus (aucun appel réseau)."""
+
+    def __init__(self, respond):
+        self.respond = respond
+        self.prompts: list[str] = []
+
+    def invoke(self, prompt, *args, **kwargs):
+        from langchain_core.messages import AIMessage
+
+        text = prompt if isinstance(prompt, str) else str(prompt)
+        self.prompts.append(text)
+        answer = self.respond(text)
+        if isinstance(answer, Exception):
+            raise answer
+        return AIMessage(content=answer)
+
+
+@pytest.fixture
+def scripted_llm():
+    return ScriptedLLM

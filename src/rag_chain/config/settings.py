@@ -28,3 +28,51 @@ class IndexingSettings:
 
 
 DEFAULT_INDEXING_SETTINGS = IndexingSettings()
+
+
+RETRIEVAL_METHODS = ("dense", "hybrid")
+
+
+@dataclass(frozen=True)
+class RetrievalSettings:
+    """Retrieval retenu dans le notebook 04 : `dense` (similarité cosinus, top-k).
+
+    Il a battu MMR, l'hybride dense + BM25 et le multi-query sur 100 questions « étudiant ».
+    L'hybride reste disponible (`method="hybrid"`) ; `candidates`, `rrf_constant` et les poids ne servent qu'à lui.
+
+    Avant la recherche, la question est traduite dans la langue des documents (`translate_question`).
+    Cette langue est détectée une fois, à la construction du retriever, sauf si `kb_language` la fixe.
+    """
+
+    method: str = "dense"     # "dense" ou "hybrid"
+    k: int = 10               # chunks renvoyés (choix de Stevi ; le notebook 04 a évalué k = 5)
+
+    # Traduction de la question dans la langue de la base de connaissance.
+    translate_question: bool = True
+    kb_language: str | None = None             # None = détectée sur les documents indexés
+    llm_model: str = "gemini-3.5-flash-lite"   # détection de langue et traduction
+
+    # Hybride seulement : dense + BM25 (mots exacts), fusionnés par RRF.
+    candidates: int = 20      # chunks récupérés par chaque méthode avant la fusion
+    rrf_constant: float = 60  # valeur de l'article RRF (Cormack et al., 2009)
+    dense_weight: float = 1.0
+    bm25_weight: float = 1.0  # 0 pour revenir au dense seul
+
+    def __post_init__(self) -> None:
+        if self.method not in RETRIEVAL_METHODS:
+            raise ValueError(f"method doit être l'une de {RETRIEVAL_METHODS}, reçu : {self.method!r}")
+        if self.k <= 0:
+            raise ValueError("k doit être strictement positif")
+        if self.kb_language is not None and not self.kb_language.strip():
+            raise ValueError("kb_language doit être None (détection) ou un nom de langue")
+        if self.candidates < self.k:
+            raise ValueError("candidates doit être supérieur ou égal à k")
+        if self.rrf_constant <= 0:
+            raise ValueError("rrf_constant doit être strictement positif")
+        if self.dense_weight < 0 or self.bm25_weight < 0:
+            raise ValueError("les poids doivent être positifs ou nuls")
+        if self.dense_weight == 0 and self.bm25_weight == 0:
+            raise ValueError("au moins une méthode doit avoir un poids non nul")
+
+
+DEFAULT_RETRIEVAL_SETTINGS = RetrievalSettings()
