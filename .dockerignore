@@ -1,7 +1,6 @@
 # Secrets : passés avec --env-file à l'exécution
 .env
 .env.*
-CLAUDE.local.md
 
 # Environnements et caches
 .venv/
