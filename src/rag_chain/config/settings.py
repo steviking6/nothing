@@ -76,3 +76,27 @@ class RetrievalSettings:
 
 
 DEFAULT_RETRIEVAL_SETTINGS = RetrievalSettings()
+
+
+@dataclass(frozen=True)
+class GenerationSettings:
+    """Génération de la réponse à partir des chunks retrouvés (garde-fous dans `rag_chain.generation`)."""
+
+    model: str = "gemini-3.8-flash"
+    temperature: float = 0.0          # certains modèles Gemini ignorent ce réglage (avertissement de LangChain)
+    max_context_chars: int = 20_000   # >= 10 chunks de 1500 caractères (k et chunk_size retenus)
+    max_question_chars: int = 2_000
+    no_answer: str = "Je ne sais pas : les documents fournis ne contiennent pas cette information."
+
+    def __post_init__(self) -> None:
+        if not self.model.strip():
+            raise ValueError("model ne doit pas être vide")
+        if not 0.0 <= self.temperature <= 2.0:
+            raise ValueError("temperature doit être dans [0, 2]")
+        if self.max_context_chars <= 0 or self.max_question_chars <= 0:
+            raise ValueError("les limites de taille doivent être strictement positives")
+        if not self.no_answer.strip():
+            raise ValueError("no_answer ne doit pas être vide")
+
+
+DEFAULT_GENERATION_SETTINGS = GenerationSettings()

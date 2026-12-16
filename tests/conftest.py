@@ -76,3 +76,28 @@ class ScriptedLLM:
 @pytest.fixture
 def scripted_llm():
     return ScriptedLLM
+
+
+class FakeStructuredLLM:
+    """Faux modèle avec `with_structured_output` : renvoie `output` (dict ou fonction des messages) dans le schéma demandé."""
+
+    def __init__(self, output):
+        self.output = output
+        self.schema = None
+        self.calls: list = []
+
+    def with_structured_output(self, schema, **kwargs):
+        self.schema = schema
+        return self
+
+    def invoke(self, messages, *args, **kwargs):
+        self.calls.append(messages)
+        out = self.output(messages) if callable(self.output) else self.output
+        if isinstance(out, Exception):
+            raise out
+        return self.schema(**out) if isinstance(out, dict) else out
+
+
+@pytest.fixture
+def structured_llm():
+    return FakeStructuredLLM
