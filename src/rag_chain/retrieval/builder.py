@@ -37,7 +37,8 @@ def build_retriever(
     """Indexe les PDF de `pdf_dir` et renvoie le retriever.
 
     - Dense par défaut, hybride sur demande (l'index BM25 n'est construit que pour l'hybride).
-    - Par défaut, la question est traduite dans la langue des documents, détectée ici une seule fois.
+    - Sur demande (`translate_question`), la question est traduite dans la langue des documents, détectée ici
+      une seule fois.
 
     Args:
         embeddings: modèle d'embeddings ; par défaut Gemini. Les tests passent un modèle factice.

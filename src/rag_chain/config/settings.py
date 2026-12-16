@@ -40,15 +40,17 @@ class RetrievalSettings:
     Il a battu MMR, l'hybride dense + BM25 et le multi-query sur 100 questions « étudiant ».
     L'hybride reste disponible (`method="hybrid"`) ; `candidates`, `rrf_constant` et les poids ne servent qu'à lui.
 
-    Avant la recherche, la question est traduite dans la langue des documents (`translate_question`).
-    Cette langue est détectée une fois, à la construction du retriever, sauf si `kb_language` la fixe.
+    La traduction de la question dans la langue des documents (`translate_question`) est désactivée par défaut :
+    sur le jeu doré (LangSmith, 2026-12-16), elle ne change aucun classement du dense, l'embedding Gemini étant
+    multilingue. Elle reste utile pour l'hybride (BM25 compare des mots exacts). Activée, la langue est détectée
+    une fois, à la construction du retriever, sauf si `kb_language` la fixe.
     """
 
     method: str = "dense"     # "dense" ou "hybrid"
     k: int = 10               # chunks renvoyés (choix de Stevi ; le notebook 04 a évalué k = 5)
 
     # Traduction de la question dans la langue de la base de connaissance.
-    translate_question: bool = True
+    translate_question: bool = False
     kb_language: str | None = None             # None = détectée sur les documents indexés
     llm_model: str = "gemini-3.5-flash-lite"   # détection de langue et traduction
 

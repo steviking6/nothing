@@ -6,7 +6,7 @@ from rag_chain.config import DEFAULT_RETRIEVAL_SETTINGS, RetrievalSettings
 def test_valeurs_par_defaut():
     s = DEFAULT_RETRIEVAL_SETTINGS
     assert s.k == 10                     # décision de Stevi après le notebook 04 (évalué à k = 5)
-    assert s.translate_question is True  # question traduite dans la langue des documents
+    assert s.translate_question is False # LangSmith 2026-12-16 : aucun effet sur le dense (embedding multilingue)
     assert s.kb_language is None         # None = détectée à la construction du retriever
     assert s.candidates >= s.k
     assert s.rrf_constant == 60          # valeur de l'article RRF (Cormack et al., 2009)

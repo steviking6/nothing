@@ -1,7 +1,7 @@
 """Expériences LangSmith : la chaîne RAG évaluée sur le jeu doré et sur les questions hors corpus.
 
 Usage (après `python -m evals.langsmith_dataset`) :
-    python -m evals.langsmith_eval [--method dense|hybrid] [--k 10] [--no-translate] [--prefix nom]
+    python -m evals.langsmith_eval [--method dense|hybrid] [--k 10] [--translate] [--prefix nom]
 
 Évaluateurs :
 - retrieval (code, vérité terrain = source + pages) : hit@1, hit@5, hit@k, mrr ;
@@ -139,7 +139,7 @@ def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--method", choices=["dense", "hybrid"], default="dense")
     parser.add_argument("--k", type=int, default=10)
-    parser.add_argument("--no-translate", action="store_true")
+    parser.add_argument("--translate", action="store_true", help="traduire la question (désactivé par défaut)")
     parser.add_argument("--prefix", help="préfixe de l'expérience (par défaut : méthode-k-trad)")
     parser.add_argument("--pdf-dir", default="data/raw")
     parser.add_argument("--max-concurrency", type=int, default=2, help="appels en parallèle (quota Gemini)")
@@ -156,13 +156,13 @@ def main(argv: list[str]) -> int:
 
     load_dotenv()
     retrieval = RetrievalSettings(method=args.method, k=args.k, candidates=max(20, args.k),
-                                  translate_question=not args.no_translate)
+                                  translate_question=args.translate)
     chain = RAGChain(retriever=build_retriever(args.pdf_dir, retrieval=retrieval), llm=generation_llm())
     target = make_target(chain)
 
-    prefix = args.prefix or f"{args.method}-k{args.k}-{'notrad' if args.no_translate else 'trad'}"
+    prefix = args.prefix or f"{args.method}-k{args.k}-{'trad' if args.translate else 'notrad'}"
     metadata = {
-        "retriever": args.method, "k": args.k, "translate_question": not args.no_translate,
+        "retriever": args.method, "k": args.k, "translate_question": args.translate,
         "generation_model": DEFAULT_GENERATION_SETTINGS.model, "judge_model": JUDGE_MODEL,
     }
     judge = ChatGoogleGenerativeAI(model=JUDGE_MODEL, temperature=0)

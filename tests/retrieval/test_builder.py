@@ -30,10 +30,34 @@ def is_detection(prompt: str) -> bool:
     return "Translate" not in prompt
 
 
-def test_par_defaut_la_question_est_traduite_dans_la_langue_detectee(tmp_path, make_pdf, fake_embeddings, scripted_llm):
+TRANSLATE = settings(translate_question=True)
+
+
+def test_par_defaut_aucune_traduction_ni_appel_llm(tmp_path, make_pdf, fake_embeddings, scripted_llm):
     make_pdf(tmp_path / "cours.pdf", DECK)
     llm = fake_llm(scripted_llm)
     r = build_retriever(tmp_path, embeddings=fake_embeddings, llm=llm)
+    assert isinstance(r, VectorStoreRetriever)
+    r.invoke(QUESTION_FR)
+    assert llm.prompts == []
+
+
+def test_par_defaut_aucun_llm_de_traduction_n_est_cree(tmp_path, make_pdf, fake_embeddings, monkeypatch):
+    # Sans traduction, construire le retriever ne doit pas exiger de modèle de chat (ni de clé).
+    import rag_chain.retrieval.builder as builder
+
+    def refuse(*args, **kwargs):
+        raise AssertionError("translation_llm ne doit pas être appelé")
+
+    monkeypatch.setattr(builder, "translation_llm", refuse)
+    make_pdf(tmp_path / "cours.pdf", DECK)
+    build_retriever(tmp_path, embeddings=fake_embeddings)
+
+
+def test_traduction_activee_question_traduite_dans_la_langue_detectee(tmp_path, make_pdf, fake_embeddings, scripted_llm):
+    make_pdf(tmp_path / "cours.pdf", DECK)
+    llm = fake_llm(scripted_llm)
+    r = build_retriever(tmp_path, embeddings=fake_embeddings, llm=llm, retrieval=TRANSLATE)
     assert isinstance(r, TranslatingRetriever)
     assert r.language == "English"
     assert isinstance(r.retriever, VectorStoreRetriever)          # dense dessous
@@ -47,7 +71,7 @@ def test_par_defaut_la_question_est_traduite_dans_la_langue_detectee(tmp_path, m
 def test_la_langue_est_detectee_une_seule_fois(tmp_path, make_pdf, fake_embeddings, scripted_llm):
     make_pdf(tmp_path / "cours.pdf", DECK)
     llm = fake_llm(scripted_llm)
-    r = build_retriever(tmp_path, embeddings=fake_embeddings, llm=llm)
+    r = build_retriever(tmp_path, embeddings=fake_embeddings, llm=llm, retrieval=TRANSLATE)
     r.invoke(QUESTION_FR)
     r.invoke("autre question")
     assert sum(map(is_detection, llm.prompts)) == 1               # 1 document, détecté à la construction
@@ -56,7 +80,7 @@ def test_la_langue_est_detectee_une_seule_fois(tmp_path, make_pdf, fake_embeddin
 def test_langue_imposee_pas_de_detection(tmp_path, make_pdf, fake_embeddings, scripted_llm):
     make_pdf(tmp_path / "cours.pdf", DECK)
     llm = fake_llm(scripted_llm)
-    r = build_retriever(tmp_path, embeddings=fake_embeddings, llm=llm, retrieval=settings(kb_language="German"))
+    r = build_retriever(tmp_path, embeddings=fake_embeddings, llm=llm, retrieval=settings(translate_question=True, kb_language="German"))
     r.invoke(QUESTION_FR)
     assert r.language == "German"
     assert not any(map(is_detection, llm.prompts))
@@ -77,7 +101,7 @@ def test_l_hybride_est_aussi_traduit(tmp_path, make_pdf, fake_embeddings, script
 
     make_pdf(tmp_path / "cours.pdf", DECK)
     r = build_retriever(tmp_path, embeddings=fake_embeddings, llm=fake_llm(scripted_llm),
-                        retrieval=settings(method="hybrid"))
+                        retrieval=settings(method="hybrid", translate_question=True))
     assert isinstance(r, TranslatingRetriever) and isinstance(r.retriever, HybridRetriever)
 
 

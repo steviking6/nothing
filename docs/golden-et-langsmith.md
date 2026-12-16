@@ -162,12 +162,12 @@ On évite ainsi de créer des versions inutiles.
 Une expérience = une **cible** (le pipeline à tester) × le dataset × des **évaluateurs**.
 
 ```bash
-.venv/bin/python -m evals.langsmith_eval                       # dense, k=10, traduction
-.venv/bin/python -m evals.langsmith_eval --method hybrid
-.venv/bin/python -m evals.langsmith_eval --no-translate
+.venv/bin/python -m evals.langsmith_eval                       # dense, k=10, sans traduction
+.venv/bin/python -m evals.langsmith_eval --method hybrid --translate
+.venv/bin/python -m evals.langsmith_eval --translate
 ```
 
-Chaque commande lance deux expériences sous le même préfixe (ex. `dense-k10-trad`) : l'une sur
+Chaque commande lance deux expériences sous le même préfixe (ex. `dense-k10-notrad`) : l'une sur
 `rag-chain-golden`, l'autre sur `rag-chain-unanswerable`. Les réglages sont enregistrés dans le
 *metadata* de l'expérience. `--max-concurrency` (2 par défaut) limite le nombre d'appels Gemini
 en parallèle.
@@ -187,8 +187,14 @@ expérience mesure donc le retrieval et la génération.
 
 ### 2.5 Configuration côté interface LangSmith
 
-Rien n'est à créer à la main : les datasets, les évaluateurs et les métadonnées viennent du code.
-Dans l'interface, on se contente de **régler l'affichage** et de **lire** les résultats.
+**Aucun upload manuel.** Les datasets sont déjà dans LangSmith : c'est `python -m
+evals.langsmith_dataset` (section 2.3) qui les envoie, à partir des fichiers locaux
+`evals/datasets/golden.jsonl` et `golden_unanswerable.jsonl`. Pour les trouver : 
+<https://smith.langchain.com> (région US) → menu de gauche **Datasets & Experiments** →
+`rag-chain-golden` / `rag-chain-unanswerable`.
+
+Les évaluateurs et les métadonnées viennent eux aussi du code. Dans l'interface, on se contente
+de **vérifier**, **régler l'affichage** et **lire** les résultats.
 
 **Une fois, sur chaque dataset** (*Datasets & Experiments* → `rag-chain-golden`, puis
 `rag-chain-unanswerable`) :
@@ -233,15 +239,25 @@ tient en comparaison appariée. Avec 49 questions, une question vaut environ 0,0
 à ce que beaucoup d'écarts soient du bruit.
 
 **Éviter de brouiller l'historique** : un préfixe d'expérience par configuration
-(`dense-k10-trad`…), et des expériences ratées (quota, erreur de code) supprimées plutôt que
+(`dense-k10-notrad`…), et des expériences ratées (quota, erreur de code) supprimées plutôt que
 laissées à côté des bonnes.
 
-### 2.6 Première série d'expériences proposée
+### 2.6 Première série d'expériences (lancée le 2026-12-16)
 
-1. `dense-k10-trad` (configuration actuelle) ;
-2. `hybrid-k10-trad` : départager enfin dense et hybride_trad sur des questions humaines ;
-3. `dense-k10-notrad` : vérifier que la traduction apporte quelque chose sur de vraies
-   questions françaises.
+| Expérience | hit@1 | hit@5 | MRR | citation_ok | correctness | no_answer_ok |
+|---|---|---|---|---|---|---|
+| `dense-k10-trad` | 0.878 | 1.0 | 0.939 | 1.0 | 0.959 | 1.0 |
+| `hybrid-k10-trad` | 0.776 | 1.0 | 0.866 | 1.0 | 0.939 | 1.0 |
+| `dense-k10-notrad` | 0.878 | 1.0 | 0.939 | 1.0 | 0.918 | 1.0 |
+
+- Dense contre hybride, sur le MRR : 7 questions gagnées par le dense, 1 perdue (p = 0.07).
+  Le dense reste le défaut.
+- Avec contre sans traduction : aucun classement ne change (l'embedding Gemini est multilingue).
+  **La traduction est désactivée par défaut** ; elle n'est utile qu'avec l'hybride.
+- Au plafond : hit@5 et citation_ok valent 1.0 partout, le jeu doré est trop facile pour
+  départager.
+- Toutes les erreurs de `correctness` viennent du conflit entre `Introduction.pdf` (2023/24)
+  et `SER_Course_Organisation.pdf` (WS26) : la chaîne mélange les deux versions.
 
 Ensuite seulement : reranker.
 
@@ -257,4 +273,4 @@ Ensuite seulement : reranker.
 - [ ] Vérifier une trace dans le projet `rag-chain`
 - [x] Script d'envoi du dataset (TDD) : datasets créés dans LangSmith
 - [x] Cible + évaluateurs (TDD)
-- [ ] Les 3 premières expériences
+- [x] Les 3 premières expériences
