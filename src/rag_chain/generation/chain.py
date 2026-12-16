@@ -3,10 +3,19 @@
 from dataclasses import dataclass
 from typing import Any
 
+from langchain_core.documents import Document
 from langchain_core.retrievers import BaseRetriever
 
 from rag_chain.config import DEFAULT_GENERATION_SETTINGS, GenerationSettings
 from rag_chain.generation.answer import Answer, generate_answer
+
+
+@dataclass(frozen=True)
+class RAGResult:
+    """La réponse et les chunks retrouvés (dans l'ordre du retrieval), pour évaluer les deux étapes."""
+
+    answer: Answer
+    docs: list[Document]
 
 
 @dataclass
@@ -18,6 +27,9 @@ class RAGChain:
     llm: Any
     settings: GenerationSettings = DEFAULT_GENERATION_SETTINGS
 
-    def invoke(self, question: str) -> Answer:
+    def run(self, question: str) -> RAGResult:
         docs = self.retriever.invoke(question)
-        return generate_answer(question, docs, self.llm, self.settings)
+        return RAGResult(answer=generate_answer(question, docs, self.llm, self.settings), docs=docs)
+
+    def invoke(self, question: str) -> Answer:
+        return self.run(question).answer
