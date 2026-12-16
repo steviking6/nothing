@@ -1,0 +1,21 @@
+# Secrets : passés avec --env-file à l'exécution
+.env
+.env.*
+CLAUDE.local.md
+
+# Environnements et caches
+.venv/
+venv/
+**/__pycache__/
+**/*.pyc
+*.egg-info/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Inutile à l'exécution de l'API
+.git/
+notebooks/
+evals/
+tests/
+docs/
+data/vectorstore/
