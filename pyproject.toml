@@ -14,6 +14,8 @@ dependencies = [
     "httpx>=0.28",
     "pymupdf>=2.2",
     "rank-bm25>=0.2.2",
+    "fastapi>=0.168.1",
+    "uvicorn[standard]>=0.58.0",
 ]
 
 [project.optional-dependencies]
