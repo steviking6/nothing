@@ -36,6 +36,48 @@ class IndexingSettings:
 DEFAULT_INDEXING_SETTINGS = IndexingSettings()
 
 
+@dataclass(frozen=True)
+class VisualSettings:
+    """Lecture par Gemini des pages à tableau, à figure ou scannées, pour les PDF importés."""
+
+    model: str = "gemini-3.8-flash"
+    max_visual_pages: int = 100     # par document : un appel par page
+    image_max_side: int = 1600      # pixels
+    workers: int = 4                # pages lues en parallèle
+    table_max_chars: int = 4_000    # HTML par passage ; au-delà, découpage par lignes avec en-tête répété
+    # Indexe aussi des questions générées, qui renvoient au tableau ou à la figure. Désactivé : aucun gain sur
+    # 28 questions visuelles (25 bonnes réponses, contre 26 sans elles, le 2026-12-27).
+    questions: bool = False
+
+    def __post_init__(self) -> None:
+        if not self.model.strip():
+            raise ValueError("model ne doit pas être vide")
+        if min(self.max_visual_pages, self.image_max_side, self.workers, self.table_max_chars) <= 0:
+            raise ValueError("les limites doivent être strictement positives")
+
+
+DEFAULT_VISUAL_SETTINGS = VisualSettings()
+
+
+@dataclass(frozen=True)
+class LibrarySettings:
+    """PDF importés par les utilisateurs. Limites choisies pour protéger le quota Gemini et la mémoire du serveur."""
+
+    max_file_bytes: int = 20_000_000
+    max_pages: int = 200                 # par document
+    max_documents: int = 20              # par utilisateur
+    visual_pages_per_day: int = 300      # tous utilisateurs confondus, sur 24 h
+    k: int = 10                          # passages par question, comme `RetrievalSettings.k`
+    embedding_model: str = DEFAULT_INDEXING_SETTINGS.embedding_model
+
+    def __post_init__(self) -> None:
+        if min(self.max_file_bytes, self.max_pages, self.max_documents, self.visual_pages_per_day, self.k) <= 0:
+            raise ValueError("les limites doivent être strictement positives")
+
+
+DEFAULT_LIBRARY_SETTINGS = LibrarySettings()
+
+
 RETRIEVAL_METHODS = ("dense", "hybrid")
 
 
@@ -94,6 +136,7 @@ class GenerationSettings:
     temperature: float = 0.0          # certains modèles Gemini ignorent ce réglage (avertissement de LangChain)
     max_context_chars: int = 20_000   # >= 10 chunks de 1500 caractères (k et chunk_size retenus)
     max_question_chars: int = 2_000
+    max_images: int = 3               # pages montrées telles quelles, pour les tableaux, figures et scans
     no_answer: str = "Je ne sais pas : les documents fournis ne contiennent pas cette information."
 
     def __post_init__(self) -> None:
@@ -103,6 +146,8 @@ class GenerationSettings:
             raise ValueError("temperature doit être dans [0, 2]")
         if self.max_context_chars <= 0 or self.max_question_chars <= 0:
             raise ValueError("les limites de taille doivent être strictement positives")
+        if self.max_images < 0:
+            raise ValueError("max_images doit être positif ou nul")
         if not self.no_answer.strip():
             raise ValueError("no_answer ne doit pas être vide")
 
