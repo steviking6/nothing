@@ -63,3 +63,15 @@ def test_pdf_corrompu_n_est_pas_ignore_en_silence(tmp_path):
     (tmp_path / "casse.pdf").write_bytes(b"ceci n'est pas un pdf")
     with pytest.raises(Exception):
         load_pdfs(tmp_path)
+
+
+def test_pages_exclues_en_numerotation_humaine_du_seul_fichier_vise(tmp_path, make_pdf):
+    make_pdf(tmp_path / "a.pdf", ["A un", "A deux", "A trois"])
+    make_pdf(tmp_path / "b.pdf", ["B un", "B deux"])
+    docs = load_pdfs(tmp_path, excluded_pages=(("a.pdf", (2,)),))
+    assert names(docs) == [("a.pdf", 0), ("a.pdf", 2), ("b.pdf", 0), ("b.pdf", 1)]
+
+
+def test_exclure_la_derniere_etape_ne_ramene_pas_les_precedentes(tmp_path, make_pdf):
+    make_pdf(tmp_path / "deck.pdf", SLIDES)
+    assert names(load_pdfs(tmp_path, excluded_pages=(("deck.pdf", (3,)),))) == [("deck.pdf", 3)]

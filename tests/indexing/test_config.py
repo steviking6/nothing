@@ -13,6 +13,7 @@ def test_valeurs_retenues_dans_les_notebooks():
     assert s.drop_overlay_steps is True
     assert s.embedding_model == "gemini-embedding-001"
     assert s.pdf_glob == "**/*.pdf"
+    assert s.excluded_pages == (("Introduction.pdf", (6, 7, 8)),)
 
 
 def test_les_reglages_sont_immuables():
@@ -33,6 +34,7 @@ def test_on_peut_surcharger_un_reglage_sans_toucher_aux_autres():
     {"chunk_size": 200, "chunk_overlap": 200},
     {"overlay_coverage": 0.0},
     {"overlay_coverage": 1.5},
+    {"excluded_pages": (("cours.pdf", (0,)),)},
 ])
 def test_reglages_incoherents_refuses(kwargs):
     with pytest.raises(ValueError):

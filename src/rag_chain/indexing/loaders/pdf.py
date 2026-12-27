@@ -18,12 +18,16 @@ def load_pdfs(
     glob: str = DEFAULT_INDEXING_SETTINGS.pdf_glob,
     drop_overlay_steps: bool = DEFAULT_INDEXING_SETTINGS.drop_overlay_steps,
     overlay_coverage: float = DEFAULT_INDEXING_SETTINGS.overlay_coverage,
+    excluded_pages: tuple[tuple[str, tuple[int, ...]], ...] = DEFAULT_INDEXING_SETTINGS.excluded_pages,
 ) -> list[Document]:
     """Charge tous les PDF d'un dossier (sous-dossiers compris), un `Document` par page.
 
     PyMuPDF n'extrait que le texte affiché : contrairement à PyPDF, il ignore le texte
     caché des animations Beamer. Les étapes intermédiaires d'une animation sont ensuite
     retirées (sauf si `drop_overlay_steps=False`), en gardant le numéro de page d'origine.
+
+    Les pages de `excluded_pages` (fichier, pages à partir de 1) sont écartées après ce retrait : exclure
+    la dernière étape d'une animation ne fait donc pas revenir les étapes précédentes.
 
     Un PDF illisible lève une erreur : on préfère échouer que d'indexer un corpus incomplet.
 
@@ -41,4 +45,10 @@ def load_pdfs(
     if drop_overlay_steps:
         pages, dropped = keep_last_overlay_steps(pages, threshold=overlay_coverage)
         logger.info(overlay_report(pages, dropped))
+
+    excluded = {(name, page) for name, numbers in excluded_pages for page in numbers}
+    kept = [d for d in pages if (Path(d.metadata["source"]).name, d.metadata["page"] + 1) not in excluded]
+    if len(kept) < len(pages):
+        logger.info("%d pages périmées exclues de l'index", len(pages) - len(kept))
+    pages = kept
     return sorted(pages, key=lambda d: (d.metadata["source"], d.metadata["page"]))

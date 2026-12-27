@@ -10,6 +10,10 @@ class IndexingSettings:
     drop_overlay_steps: bool = True
     # Couvertures mesurées entre pages consécutives : < 0.92 (diapos différentes) ou >= 0.95 (étapes).
     overlay_coverage: float = 0.95
+    # Pages périmées, jamais indexées : (nom du fichier, pages en numérotation humaine, à partir de 1).
+    # Introduction.pdf p. 6 à 8 : horaires, notation, groupes et règles sur l'IA de 2023/24, contredits par
+    # SER_Course_Organisation.pdf (WS26). À revoir si le PDF est remplacé : les numéros peuvent changer.
+    excluded_pages: tuple[tuple[str, tuple[int, ...]], ...] = (("Introduction.pdf", (6, 7, 8)),)
 
     # Chunking (notebook 03) : `recursive_1500_200`, soit une diapo par chunk sur nos cours.
     chunk_size: int = 1500
@@ -25,6 +29,8 @@ class IndexingSettings:
             raise ValueError("chunk_overlap doit être compris entre 0 et chunk_size (exclu)")
         if not 0 < self.overlay_coverage <= 1:
             raise ValueError("overlay_coverage doit être dans ]0, 1]")
+        if any(page < 1 for _, pages in self.excluded_pages for page in pages):
+            raise ValueError("excluded_pages : les pages commencent à 1")
 
 
 DEFAULT_INDEXING_SETTINGS = IndexingSettings()

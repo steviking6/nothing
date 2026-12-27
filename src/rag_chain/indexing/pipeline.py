@@ -27,6 +27,7 @@ def build_chunks(
         glob=settings.pdf_glob,
         drop_overlay_steps=settings.drop_overlay_steps,
         overlay_coverage=settings.overlay_coverage,
+        excluded_pages=settings.excluded_pages,
     )
     if not pages:
         raise ValueError(f"Aucun PDF trouvé dans {pdf_dir} (motif {settings.pdf_glob!r})")

@@ -51,3 +51,10 @@ def test_build_chunks_sans_embeddings(tmp_path, make_pdf):
     chunks = build_chunks(tmp_path)
     assert sorted(c.metadata["page"] for c in chunks) == [1, 2, 3]
     assert all(Path(c.metadata["source"]).name == "cours.pdf" for c in chunks)
+
+
+def test_les_pages_exclues_ne_sont_pas_indexees(tmp_path, make_pdf, fake_embeddings):
+    make_pdf(tmp_path / "cours.pdf", DECK)
+    settings = dataclasses.replace(DEFAULT_INDEXING_SETTINGS, excluded_pages=(("cours.pdf", (3,)),))
+    pages = sorted(c.metadata["page"] for c in all_chunks(build_index(tmp_path, embeddings=fake_embeddings, settings=settings)))
+    assert pages == [1, 3]
