@@ -7,7 +7,7 @@ from langchain_core.documents import Document
 from langchain_core.retrievers import BaseRetriever
 
 from rag_chain.config import DEFAULT_GENERATION_SETTINGS, GenerationSettings
-from rag_chain.generation.answer import Answer, generate_answer
+from rag_chain.generation.answer import Answer, PageImages, generate_answer
 
 
 @dataclass(frozen=True)
@@ -26,10 +26,11 @@ class RAGChain:
     retriever: BaseRetriever
     llm: Any
     settings: GenerationSettings = DEFAULT_GENERATION_SETTINGS
+    images: PageImages | None = None   # image des pages à tableau, à figure ou scannées
 
     def run(self, question: str) -> RAGResult:
         docs = self.retriever.invoke(question)
-        return RAGResult(answer=generate_answer(question, docs, self.llm, self.settings), docs=docs)
+        return RAGResult(answer=generate_answer(question, docs, self.llm, self.settings, self.images), docs=docs)
 
     def invoke(self, question: str) -> Answer:
         return self.run(question).answer
