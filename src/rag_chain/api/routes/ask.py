@@ -3,9 +3,10 @@
 import logging
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, StringConstraints
 
+from rag_chain.api.security import authenticate, enforce_limit
 from rag_chain.config import DEFAULT_GENERATION_SETTINGS
 
 logger = logging.getLogger(__name__)
@@ -41,7 +42,8 @@ def health(request: Request) -> dict:
 
 
 @router.post("/ask", response_model=AskResponse)
-def ask(body: AskRequest, request: Request) -> AskResponse:
+def ask(body: AskRequest, request: Request, client: Annotated[str | None, Depends(authenticate)]) -> AskResponse:
+    enforce_limit(request, client)   # après validation : une question refusée (422) ne compte pas
     # Route synchrone : FastAPI l'exécute dans un thread, les appels Gemini ne bloquent pas la boucle.
     try:
         answer = request.app.state.chain.invoke(body.question)

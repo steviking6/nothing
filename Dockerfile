@@ -3,7 +3,7 @@
 #   docker build -t rag-chain .
 #   docker run --rm -p 8000:8000 --env-file .env rag-chain
 #
-# Les clés (GOOGLE_API_KEY, LANGSMITH_*) sont passées à l'exécution, jamais copiées dans l'image.
+# Les clés (GOOGLE_API_KEY, RAG_API_KEYS, LANGSMITH_*) sont passées à l'exécution, jamais copiées dans l'image.
 
 FROM python:3.12-slim
 
