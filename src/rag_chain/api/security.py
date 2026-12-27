@@ -109,6 +109,11 @@ def authenticate(request: Request, key: Annotated[str | None, Security(_header)]
     return client
 
 
+def owner_of(client: str | None) -> str:
+    """Propriétaire des documents importés : le nom du client, conservé si sa clé change."""
+    return client or "local"
+
+
 def enforce_limit(request: Request, client: str | None) -> None:
     """Compte la requête de `client`, ou 429 avec `Retry-After`."""
     if client is None:

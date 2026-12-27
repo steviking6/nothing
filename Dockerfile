@@ -1,7 +1,9 @@
 # API du RAG : index construit en mémoire au démarrage, à partir des PDF embarqués dans l'image.
 #
 #   docker build -t rag-chain .
-#   docker run --rm -p 8000:8000 --env-file .env rag-chain
+#   docker run --rm -p 8000:8000 --env-file .env -v rag-library:/app/data/library rag-chain
+#
+# Le volume garde les PDF importés par les clients. Sans lui, ils disparaissent avec le conteneur.
 #
 # Les clés (GOOGLE_API_KEY, RAG_API_KEYS, LANGSMITH_*) sont passées à l'exécution, jamais copiées dans l'image.
 
@@ -13,7 +15,8 @@ ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
     PYTHONUNBUFFERED=1 \
     PATH="/app/.venv/bin:$PATH" \
-    RAG_PDF_DIR=/app/data/raw
+    RAG_PDF_DIR=/app/data/raw \
+    RAG_LIBRARY_DIR=/app/data/library
 
 WORKDIR /app
 
@@ -27,8 +30,9 @@ RUN uv sync --frozen
 COPY data/raw ./data/raw
 
 # Lecture seule suffit : pas de chown (il dupliquerait tout le .venv dans une nouvelle couche).
-RUN useradd --create-home app
+RUN useradd --create-home app && install -d -o app -g app /app/data/library
 USER app
+VOLUME /app/data/library
 
 EXPOSE 8000
 

@@ -18,3 +18,6 @@ data/raw/*
 # Résultats d'évaluation (régénérables)
 evals/results/*
 !evals/results/.gitkeep
+
+# PDF importés par les utilisateurs, et leur index
+data/library/

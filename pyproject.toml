@@ -16,6 +16,7 @@ dependencies = [
     "rank-bm25>=0.2.2",
     "fastapi>=0.168.1",
     "uvicorn[standard]>=0.58.0",
+    "numpy>=2.4.6",
 ]
 
 [project.optional-dependencies]

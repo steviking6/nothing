@@ -18,3 +18,4 @@ evals/
 tests/
 docs/
 data/vectorstore/
+data/library/
